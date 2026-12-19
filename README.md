@@ -161,4 +161,19 @@ mvn verify
 
 JUnit-тесты проверяют авторизацию, изоляцию пользователей, расчёты из примера, точность денежных сумм, бюджеты, уведомления, периоды и категории, редактирование, сохранение после перезапуска, экспорт/импорт, переводы и обработку ошибок. Интеграционные сценарии используют временные файлы и консольный ввод.
 
-Checkstyle проверяет исходники и тесты на каждой сборке. Workflow `.github/workflows/java.yml` запускает `mvn verify` на JDK 17 при push и pull request. Настройки форматирования находятся в `.editorconfig`.
+Checkstyle проверяет исходники и тесты на каждой сборке. Workflow `.github/workflows/ci-cd.yml` запускает `mvn verify` на JDK 17 при push и pull request. Настройки форматирования находятся в `.editorconfig`.
+
+## Запуск в Docker
+
+В GitHub Container Registry публикуется образ
+`ghcr.io/bobthedod-1/personal-finance` с тегом `sha-<полный SHA коммита>`.
+Выберите тег на странице [пакета](https://github.com/BobTheDod-1/personal-finance/pkgs/container/personal-finance).
+
+```sh
+IMAGE="ghcr.io/bobthedod-1/personal-finance:sha-<полный-SHA-коммита>"
+docker pull "$IMAGE"
+docker run --rm -it -v personal-finance-data:/data "$IMAGE"
+```
+
+После запуска введите `help` для списка команд или `exit` для выхода.
+Именованный том сохраняет данные между запусками контейнера.
