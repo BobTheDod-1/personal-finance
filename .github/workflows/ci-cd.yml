@@ -17,3 +17,21 @@ jobs:
           name: personal-finance-jar
           path: target/personal-finance-*.jar
           if-no-files-found: error
+
+  publish-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sign in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and tag image
+        run: docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA" .
+      - name: Push image
+        run: docker push "ghcr.io/${GITHUB_REPOSITORY,,}:sha-$GITHUB_SHA"
