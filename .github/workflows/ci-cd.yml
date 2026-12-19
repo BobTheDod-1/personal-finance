@@ -11,3 +11,9 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn --batch-mode verify
+      - name: Publish executable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-finance-jar
+          path: target/personal-finance-*.jar
+          if-no-files-found: error
